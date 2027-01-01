@@ -88,7 +88,7 @@ function handle(req) {
     me: id,
     players: rows(players, 4).map(function (r) { return { id: String(r[0]), name: String(r[1]) }; }),
     entries: rows(log, 6).filter(function (r) { return r[0] && !r[5]; }).map(function (r) {
-      return { id: String(r[0]), player: String(r[1]), date: String(r[2]), count: Number(r[3]), at: String(r[4]) };
+      return { id: String(r[0]), player: String(r[1]), date: asDay(r[2]), count: Number(r[3]), at: String(r[4]) };
     })
   };
 }
@@ -100,6 +100,11 @@ function rows(sheet, width) {
 
 function dayOf(date) {
   return Utilities.formatDate(date, ZONE, 'yyyy-MM-dd');
+}
+
+// Kalkylark kan göra om datumtext till ett datumvärde, till exempel vid handredigering.
+function asDay(value) {
+  return value instanceof Date ? dayOf(value) : String(value);
 }
 
 function validId(id) {
@@ -118,13 +123,16 @@ function add(log, player, req) {
   const all = rows(log, 6);
   // Samma id igen betyder att telefonen försökte om. Räkna inte dubbelt.
   if (all.some(function (r) { return String(r[0]) === req.id; })) return '';
-  const sameDay = all.filter(function (r) { return String(r[1]) === player && String(r[2]) === req.date; });
+  const sameDay = all.filter(function (r) { return String(r[1]) === player && asDay(r[2]) === req.date; });
   if (sameDay.length >= MAX_PER_DAY) return 'för många reggningar';
 
   // Klockslag sparas bara när det är trovärdigt, alltså reggat samma dag.
   const at = new Date(typeof req.at === 'string' ? req.at : NaN);
   const timed = !isNaN(at) && at <= new Date(now.getTime() + 300000) && dayOf(at) === req.date;
-  log.appendRow([req.id, player, req.date, String(req.count), timed ? at.toISOString() : '', '']);
+  const next = log.getLastRow() + 1;
+  if (next > log.getMaxRows()) log.insertRowsAfter(log.getMaxRows(), 100);
+  // Textformat först, annars tolkar Kalkylark om datumet.
+  log.getRange(next, 1, 1, 6).setNumberFormat('@').setValues([[req.id, player, req.date, String(req.count), timed ? at.toISOString() : '', '']]);
   return '';
 }
 

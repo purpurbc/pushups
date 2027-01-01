@@ -53,6 +53,13 @@ test('API: samma reggning två gånger räknas en gång', () => {
   const op = add(); api.post(op);
   assert.equal(api.post(op).entries.filter(e => e.id === op.id).length, 1);
 });
+test('API: datum kommer tillbaka som text, även om arket gjort om dem', () => {
+  const op = add(); api.post(op);
+  assert.equal(api.post({ key: k1, action: 'load' }).entries.find(e => e.id === op.id).date, today);
+  const old = randomUUID();
+  api.sheets.Reggningar.appendRow([old, '1', '2027-01-01', '5', '', '']);
+  assert.equal(api.post({ key: k1, action: 'load' }).entries.find(e => e.id === old).date, '2027-01-01');
+});
 test('API: avvisar felaktiga värden', () => {
   for (const o of [{ count: 0 }, { count: -5 }, { count: 1.5 }, { count: 2001 }, { count: '10' }, { count: NaN }, { date: '2026-12-31' }, { date: '2027-02-30' }, { date: '2099-01-01' }, { date: '=1+1' }, { id: '=HYPERLINK()' }])
     assert.equal(api.post(add(o)).ok, false, JSON.stringify(o));

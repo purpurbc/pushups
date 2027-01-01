@@ -10,10 +10,13 @@ export function fakeApi() {
     const sheet = {
       cells, setFrozenRows() {}, setColumnWidth() {},
       getLastRow: () => cells.length,
-      appendRow: r => { cells.push([...r]); },
+      // Kalkylark gör om datumtext till datum när cellen inte uttryckligen är text.
+      appendRow: r => { cells.push(r.map(v => (/^\d{4}-\d\d-\d\d$/.test(v) ? vm.runInContext(`new Date('${v}T00:00:00+01:00')`, ctx) : v))); },
+      getMaxRows: () => 3, insertRowsAfter() { sheet.grown = true; },
       getRange(r, c, nr = 1, nc = 1) {
         if (typeof r === 'string') return { setNumberFormat() {} };
         return {
+          setNumberFormat() { return this; },
           getValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => cells[r - 1 + i]?.[c - 1 + j] ?? '')),
           setValues: v => v.forEach((row, i) => { cells[r - 1 + i] = [...row]; }),
           setValue: v => { cells[r - 1][c - 1] = v; },
