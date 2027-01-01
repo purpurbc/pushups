@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { summarize, target, byTime, merge, dayOf } from '../docs/rules.js';
 import { fakeApi } from './fake-sheet.mjs';
+import { readFileSync } from 'node:fs';
+import { compose } from '../docs/widget-page.js';
+import { runWidget } from './fake-scriptable.mjs';
 
 const log = (date, count, at = '') => ({ date, count, at });
 
@@ -84,4 +87,56 @@ test('API: setup igen byter inte nycklar', () => { api.setup(); assert.equal(api
 test('API: tak per dag', () => {
   let last; for (let i = 0; i < 45; i++) last = api.post(add({ key: k2 }));
   assert.equal(last.error, 'för många reggningar');
+});
+
+/* ---------- Widgeten ---------- */
+const read = f => readFileSync(new URL('../docs/' + f, import.meta.url), 'utf8');
+function phone(now) {
+  const skew = now ? now - Date.now() : 0, sheet = fakeApi(skew), files = {};
+  ['Anna', 'Bo'].forEach((name, i) => sheet.post({ key: sheet.keys[i], action: 'rename', name }));
+  const code = compose('https://exempel.se/#' + sheet.keys[0], 'https://api', read('rules.js'), read('widget.js'));
+  const run = o => { for (const f in files) files[f] = files[f].replace(/"at":\d+/, '"at":0'); return runWidget(code, { post: sheet.post, files, now: now && now + 1000, ...o }); };
+  const entries = () => sheet.post({ key: sheet.keys[0], action: 'load' }).entries;
+  return { sheet, run, entries, files };
+}
+const noon = Date.parse('2027-01-03T12:00:00Z');
+
+test('widget: visar dagens läge, skuld och en knapp för resten', async () => {
+  const r = await phone(noon).run();
+  for (const t of ['Dag 3', '0', 'av 52', 'Bo', '0 av 52', 'Din skuld 101', 'Regga 52']) assert.ok(r.texts.includes(t), t + ' saknas i ' + r.texts);
+});
+test('widget: samma knapp två gånger reggar en gång, sedan går det att ångra', async () => {
+  const p = phone(noon), first = await p.run();
+  const after = await p.run({ action: first.button });
+  await p.run({ action: first.button });
+  assert.deepEqual(p.entries().map(e => [e.player, e.date, e.count]), [['1', '2027-01-03', 52]]);
+  assert.ok(after.texts.includes('Ångra'));
+  await p.run({ action: after.button });
+  assert.equal(p.entries().length, 0);
+});
+test('widget: en gammal widget reggar inte om man redan reggat i appen', async () => {
+  const p = phone(noon), old = await p.run();
+  p.sheet.post({ key: p.sheet.keys[0], action: 'add', id: randomUUID(), date: '2027-01-03', count: 20, at: '' });
+  const r = await p.run({ action: old.button });
+  assert.equal(p.entries().length, 1);
+  assert.ok(r.texts.includes('Regga 32'));
+});
+test('widget: gårdagens knapp reggar inte på fel dag', async () => {
+  const p = phone(noon), old = await p.run();
+  await p.run({ action: old.button, now: noon + 864e5 });
+  assert.equal(p.entries().length, 0);
+});
+test('widget: utan nät syns senaste läget, och ett misslyckat tryck märks', async () => {
+  const p = phone(noon), r = await p.run();
+  assert.ok((await p.run({ offline: true })).texts.includes('Ingen kontakt'));
+  assert.ok((await p.run({ offline: true, action: r.button })).texts.includes('Sparades inte, försök igen'));
+  assert.ok((await phone(noon).run({ offline: true })).texts.includes('Ingen kontakt'));
+});
+test('widget: alla storlekar och hela året ritas', async () => {
+  for (const family of ['small', 'medium', 'large', 'accessoryInline', 'accessoryCircular', 'accessoryRectangular', null])
+    assert.ok((await phone(noon).run({ family })).texts.length, String(family));
+  const last = await phone(Date.parse('2027-12-31T12:00:00Z')).run();
+  assert.ok(last.texts.includes('Regga 414'));
+  const after = await phone(Date.parse('2028-01-05T12:00:00Z')).run();
+  assert.equal(after.button, undefined);
 });

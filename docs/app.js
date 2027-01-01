@@ -194,7 +194,8 @@ function openSettings() {
       'Allt du gör över målet en senare dag betalar den äldsta skulden först.',
       'Du kan inte jobba i förväg. Extra pushups sparas inte till kommande dagar.',
       'Glömde du regga? Lägg in det i efterhand på rätt dag.'].map(t => h('li', {}, t)))),
-    h('p', { class: 'soft small' }, fetched ? 'Hämtat från kalkylarket kl. ' + clock(fetched) + '.' : 'Ingen kontakt med kalkylarket sedan sidan öppnades.'));
+    h('section', {}, h('h2', {}, 'Widget'), h('p', { class: 'soft small' }, 'Regga direkt från hemskärmen på iPhone.'), h('a', { class: 'go quiet', href: 'widget.html' }, 'Skaffa widgeten')),
+    h('p', { class: 'soft small note' }, fetched ? 'Hämtat från kalkylarket kl. ' + clock(fetched) + '.' : 'Ingen kontakt med kalkylarket sedan sidan öppnades.'));
   sheet.showModal();
 }
 

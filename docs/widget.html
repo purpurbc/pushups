@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1b3fae">
+<title>Widget till iPhone</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="widget-page.js"></script>
+</head>
+<body>
+<header class="field p1"><div>
+<h1>Widget till iPhone</h1>
+<p class="soft small">Se ställningen och regga direkt från hemskärmen.</p>
+</div></header>
+<main class="page">
+<ol class="steps">
+<li><h2>Hämta Scriptable</h2><p class="soft">Gratis i App Store. Det är appen som visar widgeten.</p>
+<a class="go quiet" href="https://apps.apple.com/se/app/scriptable/id1405459188" rel="noopener">Öppna App Store</a></li>
+<li><h2>Kopiera koden</h2><p class="soft">Den innehåller din personliga länk, så skicka den inte vidare.</p>
+<button class="go" id="copy" disabled>Kopiera koden</button><p class="small status" id="copied" role="status"></p></li>
+<li><h2>Klistra in i Scriptable</h2><p class="soft">Tryck på plustecknet, håll inne i den tomma ytan och välj Klistra in. Döp skriptet till Pushups och spara.</p>
+<a class="go quiet" href="scriptable:///add">Öppna nytt skript i Scriptable</a></li>
+<li><h2>Lägg till widgeten</h2><p class="soft">Håll inne på hemskärmen, välj att lägga till en widget och sök på Scriptable. Ta den mellanstora, det är den som har knappen.</p></li>
+<li><h2>Välj skriptet</h2><p class="soft">Håll inne på widgeten, välj Redigera widget och sedan Pushups under Script.</p></li>
+</ol>
+<section><h2>Bra att veta</h2><ul class="rules small">
+<li>Knappen reggar allt som är kvar av dagens mål. Trycker du fel finns Ångra på samma plats.</li>
+<li>Tryck någon annanstans på widgeten för att öppna sidan.</li>
+<li>iPhone bestämmer själv hur ofta widgeten uppdateras, så den kan ligga efter en stund.</li>
+<li>Den lilla storleken och låsskärmen visar ställningen men har ingen knapp.</li></ul></section>
+<section><h2>Vill du bara ha en ikon?</h2><p class="soft">Öppna din personliga länk i Safari, tryck på Dela och välj Lägg till på hemskärmen.</p></section>
+<section><a class="go quiet" id="back" href="./">Tillbaka till Pushups</a></section>
+</main>
+</body>
+</html>

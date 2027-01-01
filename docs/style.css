@@ -90,6 +90,7 @@ h2 + * { margin-top: .5rem; }
 .go { display: block; width: 100%; min-height: 3.75rem; margin-top: 1rem; padding: 0 1rem; border-radius: .875rem; background: var(--act); color: var(--on-act); font-size: 1.1875rem; font-weight: 700; }
 .go:active { transform: scale(.985); }
 .go.quiet { background: var(--fill); color: var(--ink); min-height: 3.25rem; font-size: 1.0625rem; }
+a.go { display: grid; place-items: center; text-decoration: none; }
 .status { margin-top: .75rem; text-align: center; }
 .status:empty { display: none; }
 
@@ -160,6 +161,11 @@ tbody tr:last-child > * { border-bottom: 0; }
 .hit { fill: transparent; }
 .hit.sel { fill: var(--ink); opacity: .08; }
 h2 + .cols { margin-top: .75rem; }
+
+/* ---------- Widgetsidan ---------- */
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: steg; display: grid; gap: 2rem; }
+.steps li { counter-increment: steg; }
+.steps h2::before { content: counter(steg) '. '; }
 
 /* ---------- Ram ---------- */
 /* Hemskärmsläge på iPhone: klockan ska ligga på personens färg även när man rullat. */

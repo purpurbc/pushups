@@ -21,6 +21,10 @@ Pushup-utmaning för två. Dag 1 är målet 50, sedan en till varje dag året ut
 
 `docs/sw.js` sparar sidans filer så att den går att öppna och regga i utan nät. Nytt hämtas alltid först, så inget versionsnummer behöver ändras. Nya filer som sidan behöver ska läggas till i listan `FILES`. API-svar och den personliga länken sparas aldrig där.
 
+## Widget till iPhone
+
+`docs/widget.html` sätter ihop `rules.js`, `widget.js` och den personliga länken till ett skript för gratisappen Scriptable. Det sker i telefonen, så länken lämnar den inte. Ändras `widget.js` eller `rules.js` måste koden kopieras in i Scriptable igen.
+
 ## Säkerhet
 
 - Var och en har en personlig länk med en slumpad nyckel efter `#`. Den delen skickas aldrig till webbservern. Länken är alltså som ett lösenord.
