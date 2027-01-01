@@ -6,7 +6,9 @@ import { randomUUID } from 'node:crypto';
 import { fakeApi } from './fake-sheet.mjs';
 import { START, addDays, target } from '../docs/rules.js';
 
-const api = fakeApi(), demo = Number(process.argv[2] || 0);
+const demo = Number(process.argv[2] || 0);
+const skew = demo ? Date.parse(addDays(START, demo) + 'T17:00:00Z') - Date.now() : 0; // låtsas att det är demodagen
+const api = fakeApi(skew);
 if (demo) {
   ['Anna', 'Bo'].forEach((name, i) => api.post({ key: api.keys[i], action: 'rename', name }));
   for (let i = 0; i < demo; i++) for (const p of ['1', '2']) {
@@ -16,7 +18,7 @@ if (demo) {
     api.sheets.Reggningar.cells.push([randomUUID(), p, d, String(count), `${d}T${String(6 + Math.floor(r * 15)).padStart(2, '0')}:10:00Z`, '']);
   }
 }
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 createServer(async (q, r) => {
   const path = new URL(q.url, 'http://x').pathname;
   if (path === '/api') { let b = ''; for await (const c of q) b += c; await new Promise(f => setTimeout(f, 400)); return r.end(api.raw(b)); }
@@ -24,8 +26,7 @@ createServer(async (q, r) => {
   try {
     const f = normalize(path === '/' ? '/index.html' : path);
     const body = await readFile(new URL('../docs' + f.replaceAll('\\', '/'), import.meta.url));
-    if (demo && f.endsWith('app.js')) { // låtsas att det är demodagen
-      const skew = Date.parse(addDays(START, demo) + 'T17:00:00Z') - Date.now();
+    if (demo && f.endsWith('app.js')) {
       r.setHeader('content-type', types['.js']);
       return r.end(`const Real=Date;globalThis.Date=class extends Real{constructor(...a){super(...(a.length?a:[Real.now()+${skew}]))}static now(){return Real.now()+${skew}}};\n` + body);
     }

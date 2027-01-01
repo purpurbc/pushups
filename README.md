@@ -12,6 +12,15 @@ Pushup-utmaning för två. Dag 1 är målet 50, sedan en till varje dag året ut
 - Extra pushups sparas inte till kommande dagar.
 - Glömd reggning kan läggas in i efterhand på rätt dag. Den får då inget klockslag.
 
+## Utseende
+
+- Färg betyder person: blå är spelare 1, orange spelare 2. Allt annat är svart, vitt och grått. Fältet överst har den persons färg som vyn handlar om.
+- Typsnittet är Archivo (SIL OFL) och ligger i `docs/fonts/`. Inget hämtas från andra sajter.
+
+## Utan nät
+
+`docs/sw.js` sparar sidans filer så att den går att öppna och regga i utan nät. Nytt hämtas alltid först, så inget versionsnummer behöver ändras. Nya filer som sidan behöver ska läggas till i listan `FILES`. API-svar och den personliga länken sparas aldrig där.
+
 ## Säkerhet
 
 - Var och en har en personlig länk med en slumpad nyckel efter `#`. Den delen skickas aldrig till webbservern. Länken är alltså som ett lösenord.

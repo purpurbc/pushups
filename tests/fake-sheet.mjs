@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import vm from 'node:vm';
 
-export function fakeApi() {
+/** skew: hur många millisekunder fram klockan ska gå, så att demodagar går att regga på. */
+export function fakeApi(skew = 0) {
   const sheets = {};
   const make = name => {
     const cells = [];
@@ -32,6 +33,7 @@ export function fakeApi() {
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: t => ({ setMimeType: () => t }) },
   });
+  if (skew) vm.runInContext(`{ const Real = Date; globalThis.Date = class extends Real { constructor(...a) { super(...(a.length ? a : [Real.now() + ${skew}])); } }; }`, ctx);
   vm.runInContext(readFileSync(new URL('../apps-script/Code.gs', import.meta.url), 'utf8'), ctx);
   ctx.setup();
   return {
